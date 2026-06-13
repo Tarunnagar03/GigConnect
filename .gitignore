@@ -1,0 +1,36 @@
+# ─── Dependencies ─────────────────────────────────────────────────
+node_modules/
+
+# ─── Environment Variables (NEVER commit these!) ──────────────────
+.env
+.env.local
+.env.production
+
+# ─── Build Outputs ────────────────────────────────────────────────
+dist/
+build/
+.vite/
+
+# ─── Logs ─────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+
+# ─── OS Files ─────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Editor ───────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ─── Testing ──────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# ─── Misc ─────────────────────────────────────────────────────────
+.cache/
+*.tgz

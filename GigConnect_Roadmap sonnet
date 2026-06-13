@@ -1,0 +1,427 @@
+# 🚀 GigConnect — Full Product Roadmap
+### *Competing with Upwork · Fiverr · Unstop — Built to Scale*
+### ✨ *With Industry Categories + Meeting Scheduler*
+
+---
+
+> **Vision:** A hyperlocal freelance marketplace accessible on every device — web, mobile browser, and Android/iOS app — built by a world-class 8-10 member team, designed to scale from local MVP to global platform.
+
+---
+
+## 👥 Team Structure (8–10 Members)
+
+| # | Role | What They Own |
+|---|------|--------------|
+| 1 | 🏛️ **Architect** | System design, DB schema, API contracts, tech decisions |
+| 2–3 | ⚙️ **Backend Engineers (×2)** | Node.js APIs, Auth, Payments, Socket.IO, Admin |
+| 4–5 | 🎨 **Frontend Engineers (×2)** | React web app, all pages, UI components |
+| 6 | 📱 **Mobile Engineer** | React Native app (Android + iOS / Play Store) |
+| 7 | 🔍 **Reviewer / QA** | Code review, bug hunting, API testing, security |
+| 8 | ⚡ **Optimizer / DevOps** | Performance, caching, CI/CD, deployment, scaling |
+| 9 | 🎭 **UI/UX Designer** | Figma designs, design system, responsive layouts |
+| 10 | 📊 **Product Manager** | Roadmap tracking, sprint planning, feature decisions |
+
+---
+
+## 🗄️ Database Strategy — MongoDB (Future-Proof)
+
+```
+NOW (Local Dev)         → MongoDB Compass (your laptop)
+PHASE 2 (Team/Staging)  → MongoDB Atlas (cloud, free tier)
+PHASE 3 (Production)    → MongoDB Atlas Dedicated Cluster OR
+                          Switch to Supabase (PostgreSQL) if needed
+```
+
+> ✅ We write code in a way that the database connection is a single config file —
+> changing from Compass → Atlas → Supabase requires changing **only 1 line**.
+> No rewriting of business logic ever.
+
+---
+
+## 📱 Platform Accessibility Strategy
+
+| Platform | How We Deliver It |
+|----------|------------------|
+| 🌐 **Web Browser (Desktop)** | React.js web app — works on Chrome, Firefox, Safari, Edge |
+| 📱 **Mobile Browser** | Fully responsive web (PWA-ready) — no install needed |
+| 🤖 **Android App (Play Store)** | React Native — same codebase as iOS |
+| 🍎 **iOS App (App Store)** | React Native — shared with Android |
+| 💻 **PWA (Install from browser)** | Progressive Web App — installable without Play Store |
+
+> 🔑 **Key Decision:** React Native shares ~70% code with React web.
+> We build **once**, deploy **everywhere**.
+
+---
+
+## 🏗️ System Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────┐
+│                    CLIENT LAYER                      │
+│  React Web App │ React Native App │ PWA              │
+└────────────────────────┬────────────────────────────┘
+                         │ HTTPS / WebSocket
+┌────────────────────────▼────────────────────────────┐
+│                    API GATEWAY                       │
+│         (Rate Limiting · Auth Check · Logging)       │
+└────────────────────────┬────────────────────────────┘
+                         │
+┌────────────────────────▼────────────────────────────┐
+│                  BACKEND SERVICES                    │
+│                                                      │
+│  Auth Service    │  Gig Service    │  User Service   │
+│  Chat Service    │  Payment Service│  Review Service │
+│  Search Service  │  Admin Service  │  Notification   │
+└────────────────────────┬────────────────────────────┘
+                         │
+┌────────────────────────▼────────────────────────────┐
+│                  DATA LAYER                          │
+│  MongoDB (main DB) │ Redis (cache/sessions/chat)     │
+│  Cloudinary (images/files) │ S3 (future file storage)│
+└─────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🗺️ FULL DEVELOPMENT ROADMAP
+
+---
+
+### ✅ PHASE 0 — Foundation Setup *(Week 0 · 2–3 days)*
+**Goal:** Everyone starts on the same page. No confusion later.
+
+| Task | Owner |
+|------|-------|
+| Finalize folder structure for backend + frontend + mobile | Architect |
+| Set up Git repository + branching strategy (main/dev/feature) | DevOps |
+| Create shared design system in Figma (colors, fonts, spacing, components) | UI/UX Designer |
+| Define all API contracts (what each API takes and returns) | Architect |
+| Set up local MongoDB Compass with seed data | Backend Engineers |
+| Set up ESLint + Prettier for code consistency | Reviewer |
+| Create `.env` config structure (so DB swap is just 1 line change) | Architect |
+
+---
+
+### 🔐 PHASE 1 — Authentication & User Profiles *(Week 1)*
+**Goal:** Users can register, log in, and set up their profile.
+
+#### What We Build:
+- **Registration Page** — Choose role: Client OR Freelancer
+- **Login Page** — Email + Password with JWT token
+- **Forgot Password / Reset Password** flow
+- **Category Selection at Signup** — User picks their industry on registration
+- **Freelancer Profile Page** — Name, skills, bio, hourly rate, portfolio, location
+- **Client Profile Page** — Company name, project history, location
+- **Profile Edit Page** — Update any detail anytime
+- **Avatar / Photo Upload** — Stored on Cloudinary
+
+#### Key Decisions:
+- JWT stored in `httpOnly cookies` (not localStorage) → more secure
+- Passwords hashed with **bcrypt** (never stored plain)
+- Role-based access: client endpoints locked from freelancers and vice versa
+- Profile completeness score shown (like LinkedIn) to encourage full profiles
+
+#### UI/UX Focus:
+- Clean onboarding flow (step-by-step, not one giant form)
+- Mobile-first forms — large tap targets, auto-focus, no horizontal scroll
+- Real-time validation (show errors as user types, not on submit)
+
+---
+
+### 📋 PHASE 2 — Gig Posting & Discovery *(Week 1–2)*
+**Goal:** Clients post gigs. Freelancers discover and apply.
+
+#### What We Build:
+- **Post a Gig Form** (Client) — Title, description, skills needed, budget, deadline, location
+- **Category Picker** — Select from predefined industry categories (see below)
+- **Gig Feed Page** — All active gigs in card layout, grouped/filtered by category
+- **Gig Detail Page** — Full gig info + Apply button
+- **My Gigs Page** (Client) — Manage all posted gigs (edit/close/delete)
+- **My Applications Page** (Freelancer) — Track all applied gigs + status
+- **Gig Status System** — Open → In Review → Hired → Completed → Closed
+
+#### 🗂️ Industry Categories (Expandable List):
+
+| Category | Sub-skills Examples |
+|----------|--------------------|
+| 💻 **Technology** | Web Dev, App Dev, AI/ML, Cybersecurity, Data Science |
+| ⚡ **Electrical** | Electrician, Panel Wiring, Solar Install, EV Charging |
+| 🔧 **Mechanical** | AC Repair, Plumbing, Welding, CNC, Auto Mechanic |
+| 📸 **Photography** | Wedding, Product, Portraits, Drone, Video Editing |
+| 🎨 **Design** | Logo, UI/UX, Branding, Motion Graphics, 3D Modeling |
+| 📝 **Writing** | Content, Copywriting, Translation, Proofreading |
+| 📚 **Education** | Tutoring, Online Courses, Exam Coaching |
+| 🏗️ **Civil/Construction** | Architecture, Interior, Site Supervision |
+| 💼 **Business** | Accounting, Legal, HR, Marketing, Consulting |
+| 🎵 **Creative Arts** | Music, Voice Over, Acting, Event Management |
+
+> ✅ Categories are stored in the database — admin can add/remove without code changes.
+
+#### Key Decisions:
+- Gigs have categories + sub-categories + tags for better searchability
+- Rich text editor for gig descriptions (bold, bullets, links)
+- Image/file attachments on gigs (stored Cloudinary)
+- Soft-delete gigs (never permanently deleted — for dispute resolution)
+
+#### UI/UX Focus:
+- Gig cards show: title, budget, skills, deadline, client rating — scannable at a glance
+- Infinite scroll OR pagination on gig feed
+- Responsive card grid: 3 cols desktop → 2 cols tablet → 1 col mobile
+
+---
+
+### 🔍 PHASE 3 — Advanced Search & Filtering *(Week 2)*
+**Goal:** Find the right gig or freelancer in seconds.
+
+#### What We Build:
+- **Search Bar** — Full-text search across gigs and freelancer profiles
+- **Filter Panel** — Skills, location radius, price range, rating, availability, category
+- **Sort Options** — Newest, highest rated, lowest price, most applied
+- **Freelancer Directory** — Browse all freelancers with filters
+- **Saved Searches** — Bookmark a search query for later
+- **Location-based Search** — "Show gigs within 10km of me"
+
+#### Key Decisions:
+- MongoDB text indexes for fast full-text search
+- Geospatial indexes for location-based queries (the "hyper-local" feature)
+- Redis cache for popular search results (fast response)
+- Future: upgrade to **Elasticsearch** for even more powerful search
+
+#### UI/UX Focus:
+- Filter panel slides in on mobile (doesn't block content)
+- Active filters shown as removable chips/tags
+- Search results update live as filters change (no full page reload)
+
+---
+
+### 💬 PHASE 4 — Real-Time Messaging *(Week 2–3)*
+**Goal:** Clients and freelancers talk directly — no email needed.
+
+#### What We Build:
+- **Inbox Page** — All conversations listed with last message preview
+- **Chat Window** — Real-time message bubbles (WhatsApp-style)
+- **Message Notifications** — Badge count on navbar icon
+- **File Sharing in Chat** — Send images, PDFs, briefs
+- **Message Read Receipts** — "Seen" indicators
+- **Chat tied to a Gig** — Every conversation is linked to a specific gig
+- **📅 Meeting Scheduler** — Book a video/in-person meeting directly from chat
+
+#### Key Decisions:
+- **Socket.IO** for real-time bidirectional communication
+- Messages stored in MongoDB (for history)
+- Redis Pub/Sub for scaling chat across multiple servers
+- End-to-end: Chat only opens after client shows interest in freelancer's application
+- No cold messaging — reduces spam
+
+#### 📅 Meeting Scheduler — How It Works:
+
+```
+Freelancer/Client clicks "Schedule Meeting"
+         ↓
+Pick: Video Call OR In-Person Meeting
+         ↓
+Select Date + Time (from available slots)
+         ↓
+Other party gets notification → Accepts / Suggests new time
+         ↓
+Meeting confirmed → Added to both users' calendars
+         ↓
+For Video: Auto-generate Google Meet / Jitsi link
+For In-Person: Show location on map
+         ↓
+Reminder notification 30 mins before meeting
+```
+
+| Feature | Detail |
+|---------|--------|
+| **Meeting Types** | Video Call, In-Person, Phone Call |
+| **Calendar View** | Monthly/weekly availability picker |
+| **Integrations** | Google Calendar sync (future), Jitsi Meet (free video) |
+| **Reminders** | Email + Push notification 1hr and 30min before |
+| **Reschedule** | Either party can propose new time |
+| **Meeting Notes** | Shared notepad that saves to gig history |
+| **No-show Protection** | Mark meeting as missed → affects reliability score |
+
+#### UI/UX Focus:
+- Chat panel slides in from right on desktop (no page change)
+- Full-page chat on mobile
+- Typing indicator ("John is typing...")
+- Timestamps grouped by day
+
+---
+
+### ⭐ PHASE 5 — Reviews & Ratings *(Week 3)*
+**Goal:** Build trust. Show who's reliable and who delivers.
+
+#### What We Build:
+- **Post-Project Review Form** — Both client AND freelancer leave a review after gig completion
+- **Star Rating** (1–5) + Written Review
+- **Review Display on Profiles** — Sorted by recent, filterable by star rating
+- **Average Rating Badge** — Shown on all profile cards and gig cards
+- **Rating Breakdown** — Communication, Quality, Timeliness (like Airbnb)
+- **Flag / Report Review** — For abuse or fake reviews
+
+#### Key Decisions:
+- Reviews only unlocked after gig marked "Completed"
+- 7-day window to leave a review (prevents late revenge reviews)
+- Both parties review blindly first, then revealed simultaneously (prevents bias)
+- Minimum 3 reviews before average rating shown publicly
+
+#### UI/UX Focus:
+- Star rating interactive (click or tap stars)
+- Reviews show reviewer's name, photo, date, and gig title
+- "Verified review" badge for reviews from completed paid gigs
+
+---
+
+### 💳 PHASE 6 — Payments & Escrow *(Week 3–4)*
+**Goal:** Money moves securely. Freelancers get paid. Clients feel protected.
+
+#### What We Build:
+- **Payment Integration** — Razorpay (India-first) + Stripe (international)
+- **Escrow System** — Client pays upfront, money held until milestone is approved
+- **Milestone-based Payments** — Break big project into stages (M1, M2, M3)
+- **Release Payment Button** — Client approves → money released to freelancer
+- **Dispute System** — If client/freelancer disagree, admin mediates
+- **Earnings Dashboard** (Freelancer) — Total earned, pending, withdrawn
+- **Invoice Generation** — PDF invoice for every transaction
+- **Wallet System** — Freelancer can keep balance in-app or withdraw
+
+#### Key Decisions:
+- **Never store card details** — Razorpay/Stripe handle all sensitive data
+- Platform takes a **commission** (e.g., 10–15%) — primary revenue model
+- All transactions logged immutably (audit trail)
+- Future: add UPI, PayPal, crypto support
+
+#### UI/UX Focus:
+- Payment flow: maximum 3 steps (select milestone → confirm amount → pay)
+- Trust indicators: lock icon, "Secured by Razorpay" badge
+- Earnings graph on freelancer dashboard
+
+---
+
+### 🛡️ PHASE 7 — Admin Dashboard *(Week 4)*
+**Goal:** Internal control. Manage the platform health.
+
+#### What We Build:
+- **Admin Login** — Separate secure admin portal
+- **User Management** — View, verify, suspend, or ban users
+- **Gig Management** — Review reported gigs, remove inappropriate ones
+- **Review Moderation** — Approve or remove flagged reviews
+- **Payment Overview** — See all transactions, platform earnings, disputes
+- **Analytics Dashboard** — Total users, active gigs, revenue, top freelancers
+- **Notification Sender** — Push announcements to all users
+
+#### UI/UX Focus:
+- Data tables with sorting, filtering, pagination
+- Charts for key metrics (daily signups, revenue graph)
+- Color-coded status indicators
+
+---
+
+### 📱 PHASE 8 — Mobile App (Play Store + App Store) *(Parallel with Phase 5–7)*
+**Goal:** Native app experience. Downloadable from Play Store.
+
+#### What We Build:
+- React Native app — same features as web
+- Push notifications (new message, gig update, payment received)
+- Biometric login (fingerprint / Face ID)
+- Offline mode for viewing saved profiles/gigs
+- Deep linking (share a gig link that opens in app)
+- Play Store listing + App Store listing
+
+#### Key Decisions:
+- **React Native** (not Flutter) — shares logic with React web
+- **Expo** for faster development and OTA updates
+- Same backend APIs — no separate mobile backend needed
+- First release: Android (Play Store) → then iOS
+
+---
+
+### 🚀 PHASE 9 — Production & Scaling *(Post-Launch)*
+**Goal:** Handle thousands of users. Stay fast. Stay live.
+
+| What | How |
+|------|-----|
+| Deploy Backend | Railway / Render / AWS EC2 |
+| Deploy Frontend | Vercel / Netlify |
+| Database | MongoDB Atlas (cloud) |
+| File Storage | Cloudinary → S3 (large scale) |
+| Caching | Redis (sessions, search, chat) |
+| CDN | Cloudflare (fast globally) |
+| Monitoring | Sentry (errors) + Datadog (performance) |
+| CI/CD | GitHub Actions (auto-deploy on merge) |
+| Load Balancing | Nginx → multiple backend instances |
+| Search (future) | Elasticsearch for advanced search |
+
+---
+
+## 📐 UI/UX Design System
+
+| Element | Decision |
+|---------|----------|
+| **Font** | Inter (clean, modern, readable) |
+| **Color Palette** | Deep violet + electric teal + warm white |
+| **Mode** | Dark mode default + Light mode toggle |
+| **Components** | Reusable: Button, Card, Modal, Input, Badge, Avatar |
+| **Icons** | Lucide React (consistent, lightweight) |
+| **Animations** | Framer Motion (smooth, not distracting) |
+| **Breakpoints** | Mobile 320px → Tablet 768px → Desktop 1280px → Wide 1920px |
+| **Accessibility** | WCAG 2.1 AA — keyboard nav, screen reader labels, contrast |
+
+---
+
+## 📊 Phase-by-Phase Summary Table
+
+| Phase | Name | Duration | Priority |
+|-------|------|----------|----------|
+| 0 | Foundation Setup | 2–3 days | 🔴 Critical |
+| 1 | Auth & Profiles | Week 1 | 🔴 Critical |
+| 2 | Gig Posting & Discovery | Week 1–2 | 🔴 Critical |
+| 3 | Search & Filtering | Week 2 | 🟠 High |
+| 4 | Real-time Messaging | Week 2–3 | 🟠 High |
+| 5 | Reviews & Ratings | Week 3 | 🟡 Medium |
+| 6 | Payments & Escrow | Week 3–4 | 🔴 Critical |
+| 7 | Admin Dashboard | Week 4 | 🟠 High |
+| 8 | Mobile App | Week 3–6 | 🟠 High |
+| 9 | Production & Scaling | Post-launch | 🔴 Critical |
+
+---
+
+## 🔮 Future Upgrade Path (Post v1.0)
+
+- [ ] **AI-powered matching** — Auto-suggest best freelancers for a gig
+- [ ] **AI Category Suggestion** — Auto-detect category from gig description
+- [ ] **Video interviews** built in (WebRTC) — upgrade from Jitsi to native
+- [ ] **Google Calendar full sync** — Two-way sync for meetings
+- [ ] **Meeting recordings** — Store video call recordings (with consent)
+- [ ] **Contracts & e-signatures** — Legal documents in-app
+- [ ] **Subscription plans** — Premium freelancer badge, boosted gig listings
+- [ ] **API marketplace** — Let 3rd parties integrate GigConnect
+- [ ] **Analytics for freelancers** — Profile views, application success rate
+- [ ] **Multi-language support** — i18n for global expansion
+- [ ] **Verified ID badges** — Aadhaar/KYC verification for Indian users
+- [ ] **Blockchain payments** — Crypto escrow option
+- [ ] **New categories on demand** — Admin adds new industry without redeploy
+
+---
+
+## 🧱 Why This Beats Fiverr / Upwork / Unstop
+
+| Feature | GigConnect | Upwork | Fiverr | Unstop |
+|---------|-----------|--------|--------|--------|
+| Hyperlocal search | ✅ | ❌ | ❌ | ❌ |
+| Real-time chat | ✅ | ✅ | ❌ | ❌ |
+| **Industry Categories (Tech/Electrical/Mechanical/Photo)** | ✅ | ⚠️ Limited | ⚠️ Limited | ❌ |
+| **Built-in Meeting Scheduler** | ✅ | ❌ | ❌ | ❌ |
+| Milestone escrow | ✅ | ✅ | ✅ | ❌ |
+| Mobile app | ✅ | ✅ | ✅ | ✅ |
+| Two-way reviews | ✅ | ✅ | ✅ | ❌ |
+| India-first payments (UPI/Razorpay) | ✅ | ❌ | ❌ | ✅ |
+| Lower commission | ✅ | ❌ | ❌ | ✅ |
+| Admin mediation | ✅ | ✅ | ✅ | ❌ |
+| In-person gig support | ✅ | ❌ | ❌ | ❌ |
+
+---
+
+*Built by: 🏛️ Architect · ⚙️ Engineers · 🔍 Reviewer · ⚡ Optimizer — GigConnect Engineering Team*
